@@ -76,11 +76,23 @@ class engagement_scorer {
     }
 
     /**
-     * Get engagement score for a single user (from cache).
+     * Get engagement score for a single user (with MUC cache).
      */
     public static function get_score(int $userid): ?object {
         global $DB;
-        return $DB->get_record('local_leduconx_engagement', ['userid' => $userid]) ?: null;
+
+        $cache = \cache::make('local_leduconx', 'engagement_scores');
+        $key = 'user_' . $userid;
+        $cached = $cache->get($key);
+        if ($cached !== false) {
+            return $cached;
+        }
+
+        $record = $DB->get_record('local_leduconx_engagement', ['userid' => $userid]) ?: null;
+        if ($record) {
+            $cache->set($key, $record);
+        }
+        return $record;
     }
 
     /**

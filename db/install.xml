@@ -72,5 +72,29 @@
       </INDEXES>
     </TABLE>
 
+    <!-- Client-side time tracking per user per page -->
+    <TABLE NAME="local_leduconx_tracking" COMMENT="Client-side time-on-page tracking data">
+      <FIELDS>
+        <FIELD NAME="id"          TYPE="int"    LENGTH="10"  NOTNULL="true" SEQUENCE="true"/>
+        <FIELD NAME="userid"      TYPE="int"    LENGTH="10"  NOTNULL="true"/>
+        <FIELD NAME="courseid"    TYPE="int"    LENGTH="10"  NOTNULL="true" DEFAULT="0"/>
+        <FIELD NAME="page"        TYPE="char"   LENGTH="255" NOTNULL="true" DEFAULT=""/>
+        <FIELD NAME="param"       TYPE="int"    LENGTH="10"  NOTNULL="true" DEFAULT="0"/>
+        <FIELD NAME="visits"      TYPE="int"    LENGTH="10"  NOTNULL="true" DEFAULT="0"/>
+        <FIELD NAME="timespend"   TYPE="int"    LENGTH="10"  NOTNULL="true" DEFAULT="0"/>
+        <FIELD NAME="firstaccess" TYPE="int"    LENGTH="10"  NOTNULL="true" DEFAULT="0"/>
+        <FIELD NAME="lastaccess"  TYPE="int"    LENGTH="10"  NOTNULL="true" DEFAULT="0"/>
+      </FIELDS>
+      <KEYS>
+        <KEY NAME="primary" TYPE="primary" FIELDS="id"/>
+      </KEYS>
+      <INDEXES>
+        <INDEX NAME="userid_courseid_page" UNIQUE="false" FIELDS="userid,courseid,page"/>
+        <INDEX NAME="userid"    UNIQUE="false" FIELDS="userid"/>
+        <INDEX NAME="courseid"  UNIQUE="false" FIELDS="courseid"/>
+        <INDEX NAME="lastaccess" UNIQUE="false" FIELDS="lastaccess"/>
+      </INDEXES>
+    </TABLE>
+
   </TABLES>
 </XMLDB>

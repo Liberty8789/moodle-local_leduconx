@@ -17,16 +17,37 @@ $ctx = context_system::instance();
 require_capability('local/leduconx:viewanalytics', $ctx);
 
 $PAGE->set_context($ctx);
-$PAGE->set_url(new moodle_url('/local/leduconx/analytics/benchmark.php'));
+$pageurl = new moodle_url('/local/leduconx/analytics/benchmark.php');
+$PAGE->set_url($pageurl);
 $PAGE->set_title(get_string('benchmark_title', 'local_leduconx'));
 $PAGE->set_heading(get_string('benchmark_title', 'local_leduconx'));
 $PAGE->set_pagelayout('report');
+
+// Handle export before output.
+$exportformat = \local_leduconx\export_helper::check_export();
+if ($exportformat) {
+    $data = \local_leduconx\analytics\benchmarker::get_all_benchmarks();
+    $headers = ['Course', 'Enrolled', 'Completion %', 'Avg Grade %', 'Delta Completion', 'Delta Grade', 'Status'];
+    $rows = [];
+    foreach ($data->courses as $c) {
+        $rows[] = [$c->fullname, $c->enrolled, $c->completion_rate, $c->avg_grade,
+            $c->delta_completion, $c->delta_avggrade, $c->status];
+    }
+    if ($exportformat === 'csv') {
+        \local_leduconx\export_helper::export_csv('course_benchmarks', $headers, $rows);
+    } else {
+        \local_leduconx\export_helper::export_excel('course_benchmarks', 'Benchmarks', $headers, $rows);
+    }
+}
 
 echo $OUTPUT->header();
 
 local_leduconx_render_subnav('x_benchmark');
 
 echo html_writer::tag('p', get_string('benchmark_desc', 'local_leduconx'), ['class' => 'text-muted mb-3']);
+
+// Export buttons.
+echo \local_leduconx\export_helper::render_export_buttons($pageurl);
 
 // Get benchmark data.
 $data = \local_leduconx\analytics\benchmarker::get_all_benchmarks();

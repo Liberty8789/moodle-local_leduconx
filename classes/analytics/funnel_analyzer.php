@@ -29,12 +29,21 @@ class funnel_analyzer {
     public static function get_course_funnel(int $courseid): object {
         global $DB;
 
+        $cache = \cache::make('local_leduconx', 'funnel_data');
+        $key = 'course_' . $courseid;
+        $cached = $cache->get($key);
+        if ($cached !== false) {
+            return $cached;
+        }
+
         $enrolled = self::count_enrolled($courseid);
         $started  = self::count_started($courseid);
         $halfway  = self::count_halfway($courseid);
         $completed = self::count_completed($courseid);
 
-        return self::build_funnel_object($enrolled, $started, $halfway, $completed);
+        $result = self::build_funnel_object($enrolled, $started, $halfway, $completed);
+        $cache->set($key, $result);
+        return $result;
     }
 
     /**

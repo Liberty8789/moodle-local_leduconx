@@ -27,6 +27,13 @@ class benchmarker {
     public static function get_all_benchmarks(): object {
         global $DB;
 
+        // Cache heavy benchmark queries for 30 minutes.
+        $cache = \cache::make('local_leduconx', 'benchmark_data');
+        $cached = $cache->get('all_benchmarks');
+        if ($cached !== false) {
+            return $cached;
+        }
+
         $courses = $DB->get_records_select(
             'course',
             'id > 1 AND visible = 1',
@@ -66,6 +73,8 @@ class benchmarker {
         $result = new \stdClass();
         $result->courses  = $coursemetrics;
         $result->site_avg = $siteavg;
+
+        $cache->set('all_benchmarks', $result);
         return $result;
     }
 

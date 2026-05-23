@@ -19,10 +19,31 @@ require_capability('local/leduconx:viewanalytics', $ctx);
 $courseid = optional_param('courseid', 0, PARAM_INT);
 
 $PAGE->set_context($ctx);
-$PAGE->set_url(new moodle_url('/local/leduconx/analytics/funnel.php', ['courseid' => $courseid]));
+$pageurl = new moodle_url('/local/leduconx/analytics/funnel.php', ['courseid' => $courseid]);
+$PAGE->set_url($pageurl);
 $PAGE->set_title(get_string('funnel_title', 'local_leduconx'));
 $PAGE->set_heading(get_string('funnel_title', 'local_leduconx'));
 $PAGE->set_pagelayout('report');
+
+// Handle export.
+$exportformat = \local_leduconx\export_helper::check_export();
+if ($exportformat) {
+    $funnel = ($courseid > 0)
+        ? \local_leduconx\analytics\funnel_analyzer::get_course_funnel($courseid)
+        : \local_leduconx\analytics\funnel_analyzer::get_site_funnel();
+    $headers = ['Stage', 'Count', '% of Enrolled'];
+    $rows = [
+        ['Enrolled', $funnel->enrolled, '100%'],
+        ['Started', $funnel->started, $funnel->rates->start_rate . '%'],
+        ['Halfway', $funnel->halfway, $funnel->rates->halfway_rate . '%'],
+        ['Completed', $funnel->completed, $funnel->rates->completion_rate . '%'],
+    ];
+    if ($exportformat === 'csv') {
+        \local_leduconx\export_helper::export_csv('completion_funnel', $headers, $rows);
+    } else {
+        \local_leduconx\export_helper::export_excel('completion_funnel', 'Funnel', $headers, $rows);
+    }
+}
 
 echo $OUTPUT->header();
 
@@ -30,6 +51,9 @@ echo $OUTPUT->header();
 local_leduconx_render_subnav('x_funnel');
 
 echo html_writer::tag('p', get_string('funnel_desc', 'local_leduconx'), ['class' => 'text-muted mb-3']);
+
+// Export buttons.
+echo \local_leduconx\export_helper::render_export_buttons($pageurl, ['courseid' => $courseid]);
 
 // Course selector.
 $courses = $DB->get_records_select('course', 'id > 1 AND visible = 1', null, 'fullname ASC', 'id, fullname');

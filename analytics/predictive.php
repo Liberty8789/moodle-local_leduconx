@@ -22,12 +22,40 @@ $page     = optional_param('page', 0, PARAM_INT);
 $perpage  = 50;
 
 $PAGE->set_context($ctx);
-$PAGE->set_url(new moodle_url('/local/leduconx/analytics/predictive.php', [
+$pageurl = new moodle_url('/local/leduconx/analytics/predictive.php', [
     'courseid' => $courseid, 'band' => $band,
-]));
+]);
+$PAGE->set_url($pageurl);
 $PAGE->set_title(get_string('predictive_title', 'local_leduconx'));
 $PAGE->set_heading(get_string('predictive_title', 'local_leduconx'));
 $PAGE->set_pagelayout('report');
+
+// Handle export before output.
+$exportformat = \local_leduconx\export_helper::check_export();
+if ($exportformat) {
+    if ($courseid > 0) {
+        $allrisks = \local_leduconx\analytics\predictive_risk::get_course_risks($courseid, $band);
+    } else {
+        $where = '1=1';
+        $params = [];
+        if ($band !== '') { $where = 'band = :band'; $params['band'] = $band; }
+        $allrisks = $DB->get_records_select('local_leduconx_atrisk', $where, $params, 'riskscore DESC');
+    }
+    $headers = ['#', 'User', 'Course', 'Risk Score', 'Inactive', 'Behind', 'Velocity', 'Fail Rate', 'No Start', 'Level'];
+    $rows = [];
+    $rank = 1;
+    foreach ($allrisks as $r) {
+        $user = $DB->get_record('user', ['id' => $r->userid], 'id, firstname, lastname');
+        $cname = $DB->get_field('course', 'fullname', ['id' => $r->courseid]) ?: '';
+        $rows[] = [$rank++, $user ? fullname($user) : '', $cname, $r->riskscore,
+            $r->factor_inactive, $r->factor_behind, $r->factor_velocity, $r->factor_failrate, $r->factor_nostart, $r->band];
+    }
+    if ($exportformat === 'csv') {
+        \local_leduconx\export_helper::export_csv('predictive_atrisk', $headers, $rows);
+    } else {
+        \local_leduconx\export_helper::export_excel('predictive_atrisk', 'At-Risk', $headers, $rows);
+    }
+}
 
 echo $OUTPUT->header();
 
@@ -82,6 +110,9 @@ foreach ($bandlabels as $b => $label) {
 echo '</select>';
 echo '<button type="submit" class="btn btn-primary">' . get_string('filter') . '</button>';
 echo '</form>';
+
+// Export buttons.
+echo \local_leduconx\export_helper::render_export_buttons($pageurl, ['courseid' => $courseid, 'band' => $band]);
 
 // Data table.
 if ($courseid > 0) {

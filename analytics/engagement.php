@@ -21,10 +21,30 @@ $page  = optional_param('page', 0, PARAM_INT);
 $perpage = 50;
 
 $PAGE->set_context($ctx);
-$PAGE->set_url(new moodle_url('/local/leduconx/analytics/engagement.php', ['band' => $band]));
+$pageurl = new moodle_url('/local/leduconx/analytics/engagement.php', ['band' => $band]);
+$PAGE->set_url($pageurl);
 $PAGE->set_title(get_string('engagement_title', 'local_leduconx'));
 $PAGE->set_heading(get_string('engagement_title', 'local_leduconx'));
 $PAGE->set_pagelayout('report');
+
+// Handle export before any output.
+$exportformat = \local_leduconx\export_helper::check_export();
+if ($exportformat) {
+    $allscores = \local_leduconx\analytics\engagement_scorer::get_all($band);
+    $headers = ['#', 'User', 'Score', 'Login Freq', 'Recency', 'Diversity', 'Progress Vel', 'Streak', 'Band'];
+    $rows = [];
+    $rank = 1;
+    foreach ($allscores as $s) {
+        $user = $DB->get_record('user', ['id' => $s->userid], 'id, firstname, lastname');
+        $rows[] = [$rank++, $user ? fullname($user) : 'User #' . $s->userid,
+            $s->score, $s->login_freq, $s->recency, $s->diversity, $s->progress_vel, $s->streak, $s->band];
+    }
+    if ($exportformat === 'csv') {
+        \local_leduconx\export_helper::export_csv('engagement_scores', $headers, $rows);
+    } else {
+        \local_leduconx\export_helper::export_excel('engagement_scores', 'Engagement', $headers, $rows);
+    }
+}
 
 echo $OUTPUT->header();
 
@@ -74,6 +94,9 @@ foreach ($bandlabels as $b => $label) {
 echo '</select>';
 echo '<button type="submit" class="btn btn-primary">' . get_string('filter') . '</button>';
 echo '</form>';
+
+// Export buttons.
+echo \local_leduconx\export_helper::render_export_buttons($pageurl, ['band' => $band]);
 
 // Data table.
 $scores = \local_leduconx\analytics\engagement_scorer::get_all($band);

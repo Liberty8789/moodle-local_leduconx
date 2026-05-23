@@ -14,6 +14,39 @@
 defined('MOODLE_INTERNAL') || die();
 
 /**
+ * Hook called before every page render — initializes client-side time tracking.
+ */
+function local_leduconx_before_standard_html_head(): string {
+    global $PAGE, $COURSE, $USER;
+
+    if (!isloggedin() || isguestuser()) {
+        return '';
+    }
+
+    // Check if tracking is enabled.
+    $enabled = get_config('local_leduconx', 'tracking_enabled');
+    if ($enabled === '0') {
+        return '';
+    }
+
+    $courseid = isset($COURSE->id) ? (int)$COURSE->id : 0;
+    $page = $PAGE->url ? $PAGE->url->get_path() : '';
+
+    $ajaxinterval = (int)get_config('local_leduconx', 'tracking_interval') ?: 30;
+    $inactivity   = (int)get_config('local_leduconx', 'tracking_inactivity') ?: 300;
+
+    $PAGE->requires->js_call_amd('local_leduconx/tracking', 'init', [[
+        'courseid'      => $courseid,
+        'page'          => $page,
+        'param'         => 0,
+        'ajax_interval' => $ajaxinterval,
+        'inactivity'    => $inactivity,
+    ]]);
+
+    return '';
+}
+
+/**
  * Add Advanced Analytics node to Moodle's global navigation.
  */
 function local_leduconx_extend_navigation(global_navigation $nav) {

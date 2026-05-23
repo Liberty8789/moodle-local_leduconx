@@ -17,11 +17,11 @@
 defined('MOODLE_INTERNAL') || die();
 
 $plugin->component    = 'local_leduconx';
-$plugin->version      = 2026052100;
+$plugin->version      = 2026052300;
 $plugin->requires     = 2020061500;
 $plugin->supported    = [39, 502];
 $plugin->maturity     = MATURITY_STABLE;
-$plugin->release      = '1.0.0';
+$plugin->release      = '1.1.0';
 $plugin->dependencies = [
     'local_leducon' => 2026051903,
 ];

@@ -26,6 +26,13 @@ class realtime_data {
     public static function get_active_counts(): object {
         global $DB;
 
+        // Short TTL cache (30s) to avoid hammering DB on dashboard refresh.
+        $cache = \cache::make('local_leduconx', 'realtime_counts');
+        $cached = $cache->get('active_counts');
+        if ($cached !== false) {
+            return $cached;
+        }
+
         $now = time();
 
         $result = new \stdClass();
@@ -33,6 +40,7 @@ class realtime_data {
         $result->last15min = self::count_active_since($now - 900);
         $result->last60min = self::count_active_since($now - 3600);
 
+        $cache->set('active_counts', $result);
         return $result;
     }
 
@@ -147,12 +155,7 @@ class realtime_data {
         $since = time() - ($minutes * 60);
 
         $users = $DB->get_records_sql(
-            "SELECT u.id AS userid, u.firstname, u.lastname, u.lastaccess,
-                    (SELECT l2.courseid
-                       FROM {logstore_standard_log} l2
-                      WHERE l2.userid = u.id AND l2.courseid > 1
-                   ORDER BY l2.timecreated DESC
-                      LIMIT 1) AS currentcourse
+            "SELECT u.id AS userid, u.firstname, u.lastname, u.lastaccess
                FROM {user} u
               WHERE u.lastaccess >= :since
                 AND u.deleted = 0
@@ -166,9 +169,17 @@ class realtime_data {
 
         $result = [];
         foreach ($users as $u) {
+            // Get current course via separate query (PostgreSQL-safe).
+            $currentcourse = $DB->get_field_sql(
+                "SELECT courseid FROM {logstore_standard_log}
+                  WHERE userid = :uid AND courseid > 1
+               ORDER BY timecreated DESC",
+                ['uid' => (int)$u->userid],
+                IGNORE_MULTIPLE
+            );
             $coursename = '';
-            if (!empty($u->currentcourse) && (int)$u->currentcourse > 1) {
-                $coursename = $DB->get_field('course', 'fullname', ['id' => $u->currentcourse]) ?: '';
+            if (!empty($currentcourse) && (int)$currentcourse > 1) {
+                $coursename = $DB->get_field('course', 'fullname', ['id' => $currentcourse]) ?: '';
             }
 
             $result[] = (object)[

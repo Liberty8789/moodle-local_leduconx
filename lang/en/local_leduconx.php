@@ -142,6 +142,34 @@ $string['settings_realtime_refresh']  = 'Real-time refresh interval (seconds)';
 $string['settings_realtime_refresh_desc'] = 'How often the real-time dashboard auto-refreshes. Lower = more server load.';
 
 // =================================================================
+// TRACKING SETTINGS
+// =================================================================
+$string['settings_tracking_heading']         = 'Time Tracking';
+$string['settings_tracking_enabled']         = 'Enable client-side time tracking';
+$string['settings_tracking_enabled_desc']    = 'Track actual time spent per page via JavaScript pings. Provides accurate engagement data.';
+$string['settings_tracking_interval']        = 'Tracking ping interval (seconds)';
+$string['settings_tracking_interval_desc']   = 'How often the browser sends time data to the server. Lower = more accurate but more server load. Default: 30.';
+$string['settings_tracking_inactivity']      = 'Inactivity timeout (seconds)';
+$string['settings_tracking_inactivity_desc'] = 'Pause tracking after this many seconds of no mouse/keyboard activity. Default: 300 (5 minutes).';
+
+// =================================================================
+// COLUMN VISIBILITY SETTINGS
+// =================================================================
+$string['settings_columns_heading']        = 'Table Column Visibility';
+$string['settings_columns_heading_desc']   = 'Choose which factor columns to show in the engagement and risk tables.';
+$string['settings_engagement_columns']     = 'Engagement table columns';
+$string['settings_engagement_columns_desc'] = 'Select which factor columns to display on the Engagement Scores page.';
+$string['settings_risk_columns']           = 'Risk table columns';
+$string['settings_risk_columns_desc']      = 'Select which factor columns to display on the Predictive At-Risk page.';
+
+// =================================================================
+// MESSAGE PROVIDERS
+// =================================================================
+$string['messageprovider:atrisk_alert']     = 'At-risk learner alerts';
+$string['messageprovider:engagement_drop']  = 'Engagement drop notifications';
+$string['messageprovider:analytics_digest'] = 'Analytics digest summary';
+
+// =================================================================
 // TASKS
 // =================================================================
 $string['task_compute_engagement'] = 'Compute engagement scores';

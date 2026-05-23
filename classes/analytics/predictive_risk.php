@@ -352,11 +352,10 @@ class predictive_risk {
     protected static function factor_never_started(int $userid, int $courseid): float {
         global $DB;
 
-        $hasactivity = $DB->record_exists_sql(
-            "SELECT 1 FROM {logstore_standard_log}
-              WHERE userid = :uid AND courseid = :cid
-                AND (action = 'viewed' OR action = 'submitted' OR action = 'graded')
-              LIMIT 1",
+        $hasactivity = $DB->record_exists_select(
+            'logstore_standard_log',
+            "userid = :uid AND courseid = :cid
+                AND (action = 'viewed' OR action = 'submitted' OR action = 'graded')",
             ['uid' => $userid, 'cid' => $courseid]
         );
 

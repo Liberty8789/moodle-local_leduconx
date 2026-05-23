@@ -20,18 +20,42 @@ $courseid = optional_param('courseid', 0, PARAM_INT);
 $months   = optional_param('months', 6, PARAM_INT);
 
 $PAGE->set_context($ctx);
-$PAGE->set_url(new moodle_url('/local/leduconx/analytics/cohort.php', [
+$pageurl = new moodle_url('/local/leduconx/analytics/cohort.php', [
     'courseid' => $courseid, 'months' => $months,
-]));
+]);
+$PAGE->set_url($pageurl);
 $PAGE->set_title(get_string('cohort_title', 'local_leduconx'));
 $PAGE->set_heading(get_string('cohort_title', 'local_leduconx'));
 $PAGE->set_pagelayout('report');
+
+// Handle export.
+$exportformat = \local_leduconx\export_helper::check_export();
+if ($exportformat) {
+    $weekspan = 12;
+    $grid = \local_leduconx\analytics\cohort_retention::get_retention_grid($courseid, $months, $weekspan);
+    $headers = ['Period', 'Size'];
+    for ($w = 0; $w < $weekspan; $w++) { $headers[] = 'Week ' . $w; }
+    $rows = [];
+    foreach ($grid as $row) {
+        $r = [$row->period, $row->size];
+        foreach ($row->weeks as $pct) { $r[] = ($pct === null ? '' : $pct . '%'); }
+        $rows[] = $r;
+    }
+    if ($exportformat === 'csv') {
+        \local_leduconx\export_helper::export_csv('cohort_retention', $headers, $rows);
+    } else {
+        \local_leduconx\export_helper::export_excel('cohort_retention', 'Retention', $headers, $rows);
+    }
+}
 
 echo $OUTPUT->header();
 
 local_leduconx_render_subnav('x_cohort');
 
 echo html_writer::tag('p', get_string('cohort_desc', 'local_leduconx'), ['class' => 'text-muted mb-3']);
+
+// Export buttons.
+echo \local_leduconx\export_helper::render_export_buttons($pageurl, ['courseid' => $courseid, 'months' => $months]);
 
 // Filters.
 $courses = $DB->get_records_select('course', 'id > 1 AND visible = 1', null, 'fullname ASC', 'id, fullname');
