@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<XMLDB PATH="local/leduconx/db" VERSION="2026052100" COMMENT="Tables for Leducon Advanced Analytics">
+  <TABLES>
+
+    <!-- Pre-computed engagement score per user -->
+    <TABLE NAME="local_leduconx_engagement" COMMENT="Cached engagement scores per user">
+      <FIELDS>
+        <FIELD NAME="id"             TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="true"/>
+        <FIELD NAME="userid"         TYPE="int" LENGTH="10" NOTNULL="true"/>
+        <FIELD NAME="score"          TYPE="number" LENGTH="5" DECIMALS="1" NOTNULL="true" DEFAULT="0"/>
+        <FIELD NAME="login_freq"     TYPE="number" LENGTH="5" DECIMALS="1" NOTNULL="true" DEFAULT="0"/>
+        <FIELD NAME="recency"        TYPE="number" LENGTH="5" DECIMALS="1" NOTNULL="true" DEFAULT="0"/>
+        <FIELD NAME="diversity"      TYPE="number" LENGTH="5" DECIMALS="1" NOTNULL="true" DEFAULT="0"/>
+        <FIELD NAME="progress_vel"   TYPE="number" LENGTH="5" DECIMALS="1" NOTNULL="true" DEFAULT="0"/>
+        <FIELD NAME="streak"         TYPE="number" LENGTH="5" DECIMALS="1" NOTNULL="true" DEFAULT="0"/>
+        <FIELD NAME="band"           TYPE="char"   LENGTH="20" NOTNULL="true" DEFAULT="dormant"/>
+        <FIELD NAME="timecomputed"   TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0"/>
+      </FIELDS>
+      <KEYS>
+        <KEY NAME="primary" TYPE="primary" FIELDS="id"/>
+      </KEYS>
+      <INDEXES>
+        <INDEX NAME="userid" UNIQUE="true" FIELDS="userid"/>
+        <INDEX NAME="band"   UNIQUE="false" FIELDS="band"/>
+        <INDEX NAME="score"  UNIQUE="false" FIELDS="score"/>
+      </INDEXES>
+    </TABLE>
+
+    <!-- Pre-computed predictive at-risk score per user per course -->
+    <TABLE NAME="local_leduconx_atrisk" COMMENT="Predictive at-risk scores per user-course">
+      <FIELDS>
+        <FIELD NAME="id"             TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="true"/>
+        <FIELD NAME="userid"         TYPE="int" LENGTH="10" NOTNULL="true"/>
+        <FIELD NAME="courseid"       TYPE="int" LENGTH="10" NOTNULL="true"/>
+        <FIELD NAME="riskscore"      TYPE="number" LENGTH="5" DECIMALS="1" NOTNULL="true" DEFAULT="0"/>
+        <FIELD NAME="factor_inactive" TYPE="number" LENGTH="5" DECIMALS="1" NOTNULL="true" DEFAULT="0"/>
+        <FIELD NAME="factor_behind"  TYPE="number" LENGTH="5" DECIMALS="1" NOTNULL="true" DEFAULT="0"/>
+        <FIELD NAME="factor_velocity" TYPE="number" LENGTH="5" DECIMALS="1" NOTNULL="true" DEFAULT="0"/>
+        <FIELD NAME="factor_failrate" TYPE="number" LENGTH="5" DECIMALS="1" NOTNULL="true" DEFAULT="0"/>
+        <FIELD NAME="factor_nostart" TYPE="number" LENGTH="5" DECIMALS="1" NOTNULL="true" DEFAULT="0"/>
+        <FIELD NAME="band"           TYPE="char"   LENGTH="20" NOTNULL="true" DEFAULT="low"/>
+        <FIELD NAME="timecomputed"   TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0"/>
+      </FIELDS>
+      <KEYS>
+        <KEY NAME="primary" TYPE="primary" FIELDS="id"/>
+      </KEYS>
+      <INDEXES>
+        <INDEX NAME="userid_courseid" UNIQUE="true" FIELDS="userid,courseid"/>
+        <INDEX NAME="riskscore"       UNIQUE="false" FIELDS="riskscore"/>
+        <INDEX NAME="band"            UNIQUE="false" FIELDS="band"/>
+        <INDEX NAME="courseid"        UNIQUE="false" FIELDS="courseid"/>
+      </INDEXES>
+    </TABLE>
+
+    <!-- Daily funnel snapshots for trend tracking -->
+    <TABLE NAME="local_leduconx_funnel" COMMENT="Daily funnel snapshot per course">
+      <FIELDS>
+        <FIELD NAME="id"           TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="true"/>
+        <FIELD NAME="courseid"     TYPE="int" LENGTH="10" NOTNULL="true"/>
+        <FIELD NAME="snapshotdate" TYPE="int" LENGTH="10" NOTNULL="true"/>
+        <FIELD NAME="enrolled"     TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0"/>
+        <FIELD NAME="started"      TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0"/>
+        <FIELD NAME="halfway"      TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0"/>
+        <FIELD NAME="completed"    TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0"/>
+      </FIELDS>
+      <KEYS>
+        <KEY NAME="primary" TYPE="primary" FIELDS="id"/>
+      </KEYS>
+      <INDEXES>
+        <INDEX NAME="courseid_date" UNIQUE="true" FIELDS="courseid,snapshotdate"/>
+        <INDEX NAME="snapshotdate"  UNIQUE="false" FIELDS="snapshotdate"/>
+      </INDEXES>
+    </TABLE>
+
+  </TABLES>
+</XMLDB>
